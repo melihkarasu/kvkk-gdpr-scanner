@@ -1,3 +1,13 @@
+/* Standalone Runtime Shim (kvkk-gdpr-scanner) — zero-backend, zero-login, localStorage-only via VibeRuntime */
+window.__VIBE_STANDALONE__ = true;
+window.__VIBE_APP_ID__ = "kvkk-gdpr-scanner";
+if (typeof window.isLoggedIn !== 'function') window.isLoggedIn = function () { return false; };
+if (typeof window.getCurrentUser !== 'function') window.getCurrentUser = function () { return null; };
+if (typeof window.syncAppUserData !== 'function') window.syncAppUserData = async function () { return null; };
+if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async function (aid, k, v) {
+  return window.VibeRuntime ? window.VibeRuntime.storage.set(aid, k, v) : false;
+};
+
 /**
  * KVKK & GDPR Scanner
  * 6698 Sayılı KVKK (2024/2026 Reformları), AB GDPR (EU 2016/679), 6563 ETK (İYS),

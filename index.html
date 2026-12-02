@@ -2,192 +2,416 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>KVKK & GDPR Scanner — Hukuki Kod ve Uyum Denetçisi</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="stylesheet" href="css/style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0">
+  <title>KVKK &amp; GDPR Scanner — VibeCodedApps Standalone</title>
+  <!-- Self-Hosted Local Fonts (KVKK m.9 & GDPR Art. 44 — Zero External Font CDN) -->
+  <link rel="stylesheet" href="vendor/fonts/fonts.css">
+  <!-- Precompiled Tailwind CSS + MK Studio Mistral Theme -->
+  <link rel="stylesheet" href="css/tailwind.min.css">
+  <link rel="stylesheet" href="css/mistral-theme.css">
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%231E2028'/%3E%3Cstop offset='100%25' stop-color='%23090A0F'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='10' fill='url(%23bg)' stroke='%232E323E' stroke-width='1.5'/%3E%3Cpath d='M7.5 27.5V12.5H10.6L14.5 20.2L18.4 12.5H21.5V27.5H18.6V17.6L15.4 23.8H13.6L10.4 17.6V27.5H7.5Z' fill='%23FFFFFF'/%3E%3Cpath d='M24.2 27.5V12.5H27.2V19.2L32.8 12.5H36.5L30.5 19.4L36.8 27.5H33.1L28.4 21.3L27.2 22.7V27.5H24.2Z' fill='%23FFFFFF'/%3E%3Ccircle cx='35.2' cy='9.2' r='2' fill='%23FA520F'/%3E%3C/svg%3E">
+  <script>
+    window.__VIBE_STANDALONE__ = true;
+    window.__VIBE_APP_ID__ = "kvkk-gdpr-scanner";
+  </script>
+  <script src="js/vibe-runtime.js"></script>
 </head>
-<body class="bg-[#FAF8F5] text-[#181614] min-h-screen antialiased">
-  <div class="max-w-6xl mx-auto py-6 px-4 space-y-6">
-    <header class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#e6e2d8] pb-5">
-      <div class="flex items-start sm:items-center gap-3.5">
-        <div class="kvkk-brand-icon" aria-hidden="true">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
-          </svg>
-        </div>
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <h1 class="text-xl sm:text-2xl font-serif font-medium tracking-tight">KVKK &amp; GDPR Scanner</h1>
-            <span class="kvkk-pill kvkk-pill-accent">2026 Ceza Matrisi</span>
-            <span class="kvkk-pill">SAST &amp; Canlı Web Denetimi</span>
-          </div>
-          <p class="text-xs text-[#6f6a61] mt-0.5">6698 KVKK · AB GDPR · 6563 ETK (İYS) · 6502 TKHK · 5651 Loglama — Kaynak Kod, GitHub Repo ve Canlı Web Sitesi Hukuki Uyum Denetçisi</p>
-        </div>
-      </div>
-      <div class="flex flex-wrap items-center gap-2">
-        <button type="button" onclick="loadSampleVulnerableProject()" class="kvkk-btn kvkk-btn-ghost text-xs">🧪 Örnek İhlalli Proje Yükle</button>
-        <button type="button" onclick="openAIConfigModal()" class="kvkk-btn kvkk-btn-outline text-xs flex items-center gap-1.5" id="ai-status-btn">
-          <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
-          <span id="ai-status-label">AI Ayarları</span>
-        </button>
-        <a href="https://github.com/melihkarasu/vibecoding-kvkk-gdpr" target="_blank" rel="noopener noreferrer" class="kvkk-btn kvkk-btn-ghost text-xs">📚 Kural Seti (Skill)</a>
-      </div>
-    </header>
-    <section class="kvkk-card p-4 sm:p-5 space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e6e2d8] pb-3">
-        <div class="flex flex-wrap gap-1.5" role="tablist">
-          <button type="button" onclick="switchScanTab('folder')" id="tab-btn-folder" class="kvkk-tab active">📂 Proje Klasörü / Dosya Seç</button>
-          <button type="button" onclick="switchScanTab('github')" id="tab-btn-github" class="kvkk-tab">🐙 GitHub Repo Tarayıcı</button>
-          <button type="button" onclick="switchScanTab('code')" id="tab-btn-code" class="kvkk-tab">💻 Kod / SQL / Form Yapıştır</button>
-          <button type="button" onclick="switchScanTab('url')" id="tab-btn-url" class="kvkk-tab">🌐 Canlı Web Sitesi (URL) Denetimi</button>
-        </div>
-        <div class="text-[11px] font-mono text-[#6f6a61]">🔒 PII Maskeleme Aktif · Sıfır Veri Saklama</div>
-      </div>
-      <div id="scan-panel-folder" class="space-y-3">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <label class="cursor-pointer flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-[#d8d3c8] hover:border-[#FA520F] transition-colors text-center">
-            <input type="file" id="folder-input" webkitdirectory directory multiple class="hidden" onchange="handleFolderSelect(event)">
-            <div class="text-2xl mb-1">📁</div>
-            <div class="text-sm font-semibold">Proje Klasörünü Seçin (%100 Tarayıcı İçi Analiz)</div>
-            <div class="text-xs text-[#6f6a61] mt-1">.sql, .ts, .tsx, .js, .py, .php, .html, .env ve docs/ dosyalarını tarar.</div>
-          </label>
-          <label class="cursor-pointer flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-[#d8d3c8] hover:border-[#FA520F] transition-colors text-center">
-            <input type="file" id="files-input" multiple class="hidden" onchange="handleFilesSelect(event)">
-            <div class="text-2xl mb-1">📄</div>
-            <div class="text-sm font-semibold">Tekil Dosyalar Seçin</div>
-            <div class="text-xs text-[#6f6a61] mt-1">Migration (.sql), Kayıt/Ödeme Formu (.tsx) veya E-posta dosyalarını seçin.</div>
-          </label>
-        </div>
-        <div id="selected-files-summary" class="hidden kvkk-summary-bar bg-[#f3efe6] px-3.5 py-2.5 rounded-lg text-xs">
-          <span id="selected-files-text" class="font-mono">0 dosya yüklendi</span>
-          <button type="button" onclick="runProjectAudit()" class="kvkk-btn kvkk-btn-primary text-xs">⚖️ KVKK &amp; GDPR Uyum Denetimini Başlat</button>
-        </div>
-      </div>
-      <div id="scan-panel-github" class="hidden space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input type="text" id="github-repo-input" placeholder="https://github.com/kullanici/proje-adi" class="flex-1 px-3.5 py-2.5 text-sm font-mono rounded-lg border border-[#d8d3c8] bg-white">
-          <input type="password" id="github-token-input" placeholder="Opsiyonel GitHub Token" class="sm:w-64 px-3.5 py-2.5 text-xs font-mono rounded-lg border border-[#d8d3c8] bg-white">
-          <button type="button" onclick="scanGithubRepository()" id="btn-scan-github" class="kvkk-btn kvkk-btn-primary whitespace-nowrap">🐙 Repoyu Analiz Et</button>
-        </div>
-      </div>
-      <div id="scan-panel-code" class="hidden space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <input type="text" id="code-filename-input" value="src/app/register/page.tsx" class="px-2.5 py-1 text-xs font-mono rounded border border-[#d8d3c8] bg-white">
-          <div class="flex flex-wrap gap-1.5">
-            <button type="button" onclick="loadSampleSnippet('rls')" class="kvkk-chip">Örnek: RLS Kapalı &amp; Service Key</button>
-            <button type="button" onclick="loadSampleSnippet('form')" class="kvkk-chip">Örnek: Hatalı Rıza Formu</button>
-            <button type="button" onclick="loadSampleSnippet('email')" class="kvkk-chip">Örnek: İYS &amp; Çıkış Eksik Mail</button>
-            <button type="button" onclick="loadSampleSnippet('fonts_llm')" class="kvkk-chip">Örnek: Google Fonts &amp; LLM PII</button>
-          </div>
-        </div>
-        <textarea id="code-paste-input" rows="10" class="w-full p-3.5 text-xs font-mono rounded-lg border border-[#d8d3c8] bg-white"></textarea>
-        <div class="flex justify-end"><button type="button" onclick="scanPastedCode()" class="kvkk-btn kvkk-btn-primary">🔍 Kodu Denetle</button></div>
-      </div>
-      <div id="scan-panel-url" class="hidden space-y-3">
-        <div class="flex flex-col sm:flex-row gap-2.5">
-          <input type="text" id="live-url-input" placeholder="https://ornek-uygulama.com" class="flex-1 px-3.5 py-2.5 text-sm font-mono rounded-lg border border-[#d8d3c8] bg-white">
-          <button type="button" onclick="scanLiveWebsite()" id="btn-scan-url" class="kvkk-btn kvkk-btn-primary whitespace-nowrap">🌐 Canlı Siteyi Denetle</button>
-        </div>
-      </div>
-    </section>
-    <section id="audit-summary-section" class="hidden space-y-5">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5">
-        <div class="kvkk-card p-4 flex items-center gap-4">
-          <div id="compliance-grade-badge" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold font-mono">A</div>
-          <div><div class="text-[11px] uppercase font-mono text-[#6f6a61]">Uyum Skoru</div><div class="text-2xl font-bold font-mono" id="compliance-score-val">100 / 100</div><div class="text-xs text-[#6f6a61]" id="compliance-verdict-text"></div></div>
-        </div>
-        <div class="kvkk-card p-4 space-y-1.5">
-          <div class="text-[11px] uppercase font-mono text-[#6f6a61]">Tespit Edilen İhlaller</div>
-          <div class="flex items-baseline gap-2"><span class="text-2xl font-bold font-mono" id="total-findings-count">0</span><span class="text-xs text-[#6f6a61]" id="scanned-files-count">0 dosyada</span></div>
-          <div class="flex flex-wrap gap-1.5 text-[11px] font-mono pt-1"><span class="px-1.5 py-0.5 rounded bg-red-500/15 text-red-600" id="crit-count-badge">0 Kritik</span><span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600" id="high-count-badge">0 Yüksek</span><span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600" id="med-count-badge">0 Orta</span></div>
-        </div>
-        <div class="kvkk-card p-4 space-y-1"><div class="text-[11px] uppercase font-mono text-[#6f6a61]">2026 TR İdari Ceza Riski</div><div class="text-base sm:text-lg font-bold font-mono text-red-600" id="tr-penalty-exposure">0 TL</div><div class="text-[11px] text-[#6f6a61]">KVKK m.18 · 6563 ETK · 6502 TKHK</div></div>
-        <div class="kvkk-card p-4 flex flex-col justify-between gap-2"><div><div class="text-[11px] uppercase font-mono text-[#6f6a61]">AB GDPR &amp; AI Analiz</div><div class="text-xs font-semibold mt-0.5" id="gdpr-exposure-text"></div></div><button type="button" onclick="runAILegalAudit()" id="btn-run-ai-audit" class="kvkk-btn kvkk-btn-primary text-xs w-full justify-center">🤖 AI Hukukçu &amp; Kod Yaması Üret</button></div>
-      </div>
-      <div class="kvkk-card p-4 sm:p-5 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-sm font-semibold">📋 10 Maddelik KVKK &amp; GDPR Uyum Kontrol Matrisi</h2><div class="flex flex-wrap gap-1.5"><button type="button" onclick="exportComplianceMarkdown()" class="kvkk-btn kvkk-btn-ghost text-xs">📥 Markdown Rapor (.md)</button><button type="button" onclick="exportBreachPlanTemplate()" class="kvkk-btn kvkk-btn-ghost text-xs">🚨 docs/veri-ihlali.md Taslağı</button><button type="button" onclick="exportComplianceJSON()" class="kvkk-btn kvkk-btn-ghost text-xs">{ } JSON</button></div></div>
-        <div class="overflow-x-auto"><table class="w-full text-left border-collapse text-xs"><thead><tr class="border-b border-[#e6e2d8] text-[#6f6a61] font-mono text-[11px]"><th class="py-2 pr-3">Denetim Alanı</th><th class="py-2 px-3">Mevzuat Dayanağı</th><th class="py-2 px-3">Durum</th><th class="py-2 px-3">2026 Ceza Karşılığı</th><th class="py-2 pl-3">Özet Bulgu</th></tr></thead><tbody id="domain-matrix-tbody" class="divide-y divide-[#e6e2d8]"></tbody></table></div>
-      </div>
-      <div id="ai-audit-panel" class="hidden kvkk-card p-5 space-y-4 border-2 border-[#FA520F]/40">
-        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-[#e6e2d8] pb-3"><h3 class="text-sm font-bold">⚖️ AI Hukukçu &amp; Privacy-by-Design Mühendislik Raporu</h3><div class="flex items-center gap-1.5"><button type="button" onclick="generateAIDocument('aydinlatma')" class="kvkk-chip">📄 Aydınlatma Metni Üret</button><button type="button" onclick="generateAIDocument('ihlali')" class="kvkk-chip">🚨 72 Saat İhlal Planı Üret</button><button type="button" onclick="copyAIReport()" class="kvkk-btn kvkk-btn-ghost text-xs">📋 Kopyala</button></div></div>
-        <div id="ai-report-loading" class="hidden py-8 text-center text-xs font-mono">PII verileri maskeleniyor ve LLM hukuki/teknik uyum analizi hazırlanıyor...</div>
-        <div id="ai-report-output" class="text-xs leading-relaxed whitespace-pre-wrap bg-[#f3efe6]/60 p-4 rounded-xl border border-[#e6e2d8]"></div>
-        <div class="pt-2 border-t border-[#e6e2d8] flex gap-2"><input type="text" id="ai-followup-input" placeholder="AI KVKK & GDPR Danışmanına sorun..." class="flex-1 px-3 py-2 text-xs rounded-lg border border-[#d8d3c8] bg-white"><button type="button" onclick="sendAIFollowup()" class="kvkk-btn kvkk-btn-primary text-xs">Gönder</button></div>
-      </div>
-      <div class="kvkk-card p-4 sm:p-5 space-y-4"><div class="flex flex-wrap items-center justify-between gap-2"><h2 class="text-sm font-semibold">🔍 Detaylı Teknik Bulgular ve Kod Yamaları</h2><div class="flex flex-wrap gap-1.5"><button type="button" onclick="filterFindings('ALL')" class="kvkk-chip active">Tümü</button><button type="button" onclick="filterFindings('CRITICAL')" class="kvkk-chip">Kritik</button><button type="button" onclick="filterFindings('HIGH')" class="kvkk-chip">Yüksek</button><button type="button" onclick="filterFindings('MEDIUM')" class="kvkk-chip">Orta</button></div></div><div id="findings-list-container" class="space-y-3"></div></div>
-    </section>
-  </div>
-  <div id="ai-config-modal" class="kvkk-modal-backdrop hidden" onclick="if(event.target===this)closeAIConfigModal()">
-    <div class="kvkk-card max-w-xl w-full p-5 space-y-4 bg-white shadow-2xl">
-      <div class="flex items-center justify-between border-b border-[#e6e2d8] pb-3">
-        <div>
-          <h3 class="text-base font-bold">🤖 AI &amp; LLM Analiz Ayarları</h3>
-          <p class="text-[11px] text-[#6f6a61]">Google Gemini API, Google Cloud Vertex AI (bölge: global), OpenAI veya Claude yapılandırması. Kimlik bilgileriniz sunucuya kaydedilmez; yalnızca kendi tarayıcınızda tutulur.</p>
-        </div>
-        <button type="button" onclick="closeAIConfigModal()" class="text-lg font-bold">&times;</button>
-      </div>
-      <div class="space-y-3 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label class="block font-semibold mb-1">LLM Sağlayıcısı (Provider)</label>
-            <select id="ai-provider" onchange="onAIProviderChange()" class="w-full px-3 py-2 rounded-lg border border-[#d8d3c8] bg-white font-mono text-xs">
-              <option value="gemini">Google Gemini API (AI Studio)</option>
-              <option value="vertex">Google Cloud Vertex AI (Bölge: global)</option>
-              <option value="openai">OpenAI Compatible (OpenAI / DeepSeek vb.)</option>
-              <option value="anthropic">Anthropic Claude API</option>
-              <option value="openrouter">OpenRouter</option>
-              <option value="groq">Groq Cloud API</option>
-              <option value="ollama">Ollama (Lokal / Host)</option>
-              <option value="custom">Özel OpenAI-Uyumlu Endpoint</option>
-            </select>
+<body class="bg-mistral-canvas text-mistral-ink min-h-screen flex flex-col antialiased selection:bg-mistral-orange selection:text-white">
+  <main class="flex-1 max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 w-full">
+<div class="kvkk-shell max-w-6xl mx-auto py-4 sm:py-6 px-4 space-y-6">
+
+      <!-- Üst Başlık & Durum Çubuğu -->
+      <header class="kvkk-topbar flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-mistral-hairline pb-5">
+        <div class="flex items-start sm:items-center gap-3.5">
+          <div class="kvkk-brand-icon" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+              <path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/>
+              <path d="M7 21h10"/>
+              <path d="M12 3v18"/>
+              <path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/>
+            </svg>
           </div>
           <div>
-            <div class="flex items-center justify-between mb-1">
-              <label class="font-semibold">Model Adı</label>
-              <span class="text-[10px] text-[#6f6a61] font-mono">Hızlı seç:</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-xl sm:text-2xl font-serif font-medium text-mistral-text tracking-tight">KVKK &amp; GDPR Scanner</h1>
+              <span class="kvkk-pill kvkk-pill-accent">2026 Ceza Matrisi</span>
+              <span class="kvkk-pill">36 SAST &amp; Web Kuralı</span>
             </div>
-            <input type="text" id="ai-model" value="gemini-3.8-flash" placeholder="gemini-3.8-flash" class="w-full px-3 py-2 font-mono rounded-lg border border-[#d8d3c8] bg-white">
-            <div class="flex flex-wrap gap-1 pt-1.5">
-              <button type="button" onclick="setModelPreset('gemini-3.8-flash')" class="kvkk-chip text-[10px] font-mono">gemini-3.8-flash</button>
-              <button type="button" onclick="setModelPreset('gemini-3.1-pro-preview')" class="kvkk-chip text-[10px] font-mono">gemini-3.1-pro</button>
-              <button type="button" onclick="setModelPreset('gpt-4o')" class="kvkk-chip text-[10px] font-mono">gpt-4o</button>
-              <button type="button" onclick="setModelPreset('claude-sonnet-4-5')" class="kvkk-chip text-[10px] font-mono">claude-sonnet-4-5</button>
+            <p class="text-xs text-mistral-muted mt-0.5">
+              6698 KVKK · AB GDPR · 6563 ETK (İYS) · 6502 TKHK · 5651 Loglama — Kaynak Kod, GitHub Repo ve Canlı Web Sitesi Hukuki Uyum &amp; Privacy-by-Design Denetçisi
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button type="button" onclick="loadSampleVulnerableProject()" class="kvkk-btn kvkk-btn-ghost text-xs" title="İhlal içeren örnek projeyi yükle ve test et">
+            <span>🧪 Örnek İhlalli Proje Yükle</span>
+          </button>
+          <button type="button" onclick="openAIConfigModal()" class="kvkk-btn kvkk-btn-outline text-xs flex items-center gap-1.5" id="ai-status-btn">
+            <span id="ai-status-dot" class="w-2 h-2 rounded-full bg-amber-500"></span>
+            <span id="ai-status-label">AI Ayarları</span>
+          </button>
+          <a href="https://github.com/melihkarasu/vibecoding-kvkk-gdpr" target="_blank" rel="noopener noreferrer" class="kvkk-btn kvkk-btn-ghost text-xs">
+            <span>📚 Kural Seti (Skill)</span>
+          </a>
+        </div>
+      </header>
+
+      <!-- Tarama Modu Seçici Sekmeler -->
+      <section class="kvkk-card p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-mistral-hairline pb-3">
+          <div class="flex flex-wrap gap-1.5" role="tablist">
+            <button type="button" onclick="switchScanTab('folder')" id="tab-btn-folder" class="kvkk-tab active">
+              📂 Proje Klasörü / Dosya Seç
+            </button>
+            <button type="button" onclick="switchScanTab('github')" id="tab-btn-github" class="kvkk-tab">
+              🐙 GitHub Repo Tarayıcı
+            </button>
+            <button type="button" onclick="switchScanTab('code')" id="tab-btn-code" class="kvkk-tab">
+              💻 Kod / SQL / Form Yapıştır
+            </button>
+            <button type="button" onclick="switchScanTab('url')" id="tab-btn-url" class="kvkk-tab">
+              🌐 Canlı Web Sitesi (URL) Denetimi
+            </button>
+          </div>
+          <div class="text-[11px] font-mono text-mistral-muted">
+            🔒 PII Maskeleme Aktif · Sıfır Veri Saklama
+          </div>
+        </div>
+
+        <!-- 1. Klasör / Dosya Yükleme Modu -->
+        <div id="scan-panel-folder" class="space-y-3">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <label class="kvkk-dropzone cursor-pointer flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-mistral-border hover:border-mistral-orange transition-colors text-center">
+              <input type="file" id="folder-input" webkitdirectory directory multiple class="hidden" onchange="handleFolderSelect(event)">
+              <div class="text-2xl mb-1">📁</div>
+              <div class="text-sm font-semibold text-mistral-text">Proje Klasörünü Seçin (%100 Tarayıcı İçi Analiz)</div>
+              <div class="text-xs text-mistral-muted mt-1">
+                <code>.sql</code>, <code>.ts</code>, <code>.tsx</code>, <code>.js</code>, <code>.py</code>, <code>.php</code>, <code>.html</code>, <code>.env</code> ve <code>docs/</code> dosyalarını sunucuya yüklemeden tarar.
+              </div>
+            </label>
+            <label class="kvkk-dropzone cursor-pointer flex flex-col items-center justify-center p-5 rounded-xl border border-dashed border-mistral-border hover:border-mistral-orange transition-colors text-center">
+              <input type="file" id="files-input" multiple class="hidden" onchange="handleFilesSelect(event)">
+              <div class="text-2xl mb-1">📄</div>
+              <div class="text-sm font-semibold text-mistral-text">Tekil Dosyalar Seçin</div>
+              <div class="text-xs text-mistral-muted mt-1">
+                Migration (<code>.sql</code>), Kayıt/Ödeme Formu (<code>.tsx</code>), Layout veya E-posta gönderim dosyalarını seçin.
+              </div>
+            </label>
+          </div>
+          <div id="selected-files-summary" class="hidden kvkk-summary-bar bg-mistral-tint px-3.5 py-2.5 rounded-lg text-xs">
+            <span id="selected-files-text" class="font-mono text-mistral-text">0 dosya yüklendi</span>
+            <button type="button" onclick="runProjectAudit()" class="kvkk-btn kvkk-btn-primary text-xs">
+              ⚖️ KVKK &amp; GDPR Uyum Denetimini Başlat
+            </button>
+          </div>
+        </div>
+
+        <!-- 2. GitHub Repo Tarama Modu -->
+        <div id="scan-panel-github" class="hidden space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="github-repo-input" placeholder="https://github.com/kullanici/proje-adi veya kullanici/proje-adi"
+              class="flex-1 px-3.5 py-2.5 text-sm font-mono rounded-lg border border-mistral-border bg-white text-mistral-text focus:outline-none focus:border-mistral-orange">
+            <input type="password" id="github-token-input" placeholder="Opsiyonel GitHub Token (Özel repo / Rate-limit)"
+              class="sm:w-64 px-3.5 py-2.5 text-xs font-mono rounded-lg border border-mistral-border bg-white text-mistral-text focus:outline-none focus:border-mistral-orange">
+            <button type="button" onclick="scanGithubRepository()" id="btn-scan-github" class="kvkk-btn kvkk-btn-primary whitespace-nowrap">
+              🐙 Repoyu Analiz Et
+            </button>
+          </div>
+          <p class="text-[11px] text-mistral-muted">
+            GitHub API üzerinden projenin veritabanı şemalarını (RLS), formlarını, e-posta/ödeme akışlarını, Google Fonts/CDN kullanımlarını ve <code>docs/veri-ihlali-mudahale-plani.md</code> varlığını otomatik denetler.
+          </p>
+        </div>
+
+        <!-- 3. Kod / SQL / Form Yapıştır Modu -->
+        <div id="scan-panel-code" class="hidden space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <label for="code-filename-input" class="text-xs font-medium text-mistral-muted">Dosya Adı / Türü:</label>
+              <input type="text" id="code-filename-input" value="src/app/register/page.tsx"
+                class="px-2.5 py-1 text-xs font-mono rounded border border-mistral-border bg-white text-mistral-text">
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="loadSampleSnippet('rls')" class="kvkk-chip">Örnek: RLS Kapalı Tablo &amp; Service Key</button>
+              <button type="button" onclick="loadSampleSnippet('form')" class="kvkk-chip">Örnek: Hatalı Rıza &amp; Kayıt Formu</button>
+              <button type="button" onclick="loadSampleSnippet('email')" class="kvkk-chip">Örnek: İYS &amp; Çıkış Linki Eksik Mail</button>
+              <button type="button" onclick="loadSampleSnippet('fonts_llm')" class="kvkk-chip">Örnek: Google Fonts &amp; LLM PII Sızıntısı</button>
+            </div>
+          </div>
+          <textarea id="code-paste-input" rows="10" placeholder="Denetlemek istediğiniz SQL şemasını, React/Next.js bileşenini, HTML sayfasını veya backend kodunu buraya yapıştırın..."
+            class="w-full p-3.5 text-xs font-mono rounded-lg border border-mistral-border bg-white text-mistral-text focus:outline-none focus:border-mistral-orange vibe-autogrow"></textarea>
+          <div class="flex justify-end gap-2">
+            <button type="button" onclick="scanPastedCode()" class="kvkk-btn kvkk-btn-primary">
+              🔍 Kodu KVKK &amp; GDPR Kurallarıyla Denetle
+            </button>
+          </div>
+        </div>
+
+        <!-- 4. Canlı Web Sitesi (URL) Denetimi Modu -->
+        <div id="scan-panel-url" class="hidden space-y-3">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="text" id="live-url-input" placeholder="https://ornek-uygulama.com"
+              class="flex-1 px-3.5 py-2.5 text-sm font-mono rounded-lg border border-mistral-border bg-white text-mistral-text focus:outline-none focus:border-mistral-orange">
+            <button type="button" onclick="scanLiveWebsite()" id="btn-scan-url" class="kvkk-btn kvkk-btn-primary whitespace-nowrap">
+              🌐 Canlı Siteyi Denetle
+            </button>
+          </div>
+          <p class="text-[11px] text-mistral-muted">
+            Canlı URL üzerindeki Google Fonts / harici CDN IP sızıntılarını, rızasız çalışan Google Analytics / Meta Pixel / Hotjar izleyicilerini, Aydınlatma Metni linklerini, form onay kutularını ve <code>Set-Cookie</code> güvenlik bayraklarını kontrol eder.
+          </p>
+        </div>
+      </section>
+
+      <!-- Özet Metrikler, Uyum Skoru & 2026 Ceza Riski Kartları -->
+      <section id="audit-summary-section" class="hidden space-y-5">
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-3.5">
+          <!-- Uyum Notu -->
+          <div class="kvkk-card p-4 flex items-center gap-4">
+            <div id="compliance-grade-badge" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl font-bold font-mono bg-emerald-500/15 text-emerald-600 border border-emerald-500/30">
+              A
+            </div>
+            <div>
+              <div class="text-[11px] uppercase tracking-wider font-mono text-mistral-muted">Uyum Skoru</div>
+              <div class="text-2xl font-bold font-mono text-mistral-text" id="compliance-score-val">100 / 100</div>
+              <div class="text-xs text-mistral-muted" id="compliance-verdict-text">Denetim Tamamlandı</div>
+            </div>
+          </div>
+
+          <!-- Bulgular Dağılımı -->
+          <div class="kvkk-card p-4 space-y-1.5">
+            <div class="text-[11px] uppercase tracking-wider font-mono text-mistral-muted">Tespit Edilen İhlaller</div>
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-bold font-mono text-mistral-text" id="total-findings-count">0</span>
+              <span class="text-xs text-mistral-muted" id="scanned-files-count">0 dosyada</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-mono pt-1">
+              <span class="px-1.5 py-0.5 rounded bg-red-500/15 text-red-600" id="crit-count-badge">0 Kritik</span>
+              <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-600" id="high-count-badge">0 Yüksek</span>
+              <span class="px-1.5 py-0.5 rounded bg-blue-500/15 text-blue-600" id="med-count-badge">0 Orta</span>
+            </div>
+          </div>
+
+          <!-- 2026 KVKK / ETK / TKHK İdari Ceza Riski -->
+          <div class="kvkk-card p-4 space-y-1">
+            <div class="text-[11px] uppercase tracking-wider font-mono text-mistral-muted">2026 TR İdari Ceza Riski</div>
+            <div class="text-base sm:text-lg font-bold font-mono text-red-600" id="tr-penalty-exposure">0 TL</div>
+            <div class="text-[11px] text-mistral-muted" id="tr-penalty-subtext">KVKK m.18 · 6563 ETK · 6502 TKHK</div>
+          </div>
+
+          <!-- GDPR / AB Yaptırım Riski & AI Aksiyonu -->
+          <div class="kvkk-card p-4 flex flex-col justify-between gap-2">
+            <div>
+              <div class="text-[11px] uppercase tracking-wider font-mono text-mistral-muted">AB GDPR Kapsamı &amp; AI Analiz</div>
+              <div class="text-xs font-semibold text-mistral-text mt-0.5" id="gdpr-exposure-text">GDPR Art. 83 / Schrems II</div>
+            </div>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="runAILegalAudit()" id="btn-run-ai-audit" class="kvkk-btn kvkk-btn-primary text-xs w-full justify-center">
+                🤖 AI Hukukçu &amp; Kod Yaması Üret
+              </button>
             </div>
           </div>
         </div>
-        <div id="ai-vertex-fields" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-          <div id="ai-project-id-container">
-            <label class="block font-semibold mb-1">Project ID (Google Cloud)</label>
-            <input type="text" id="ai-project-id" placeholder="my-gcp-project-id" class="w-full px-3 py-2 font-mono rounded-lg border border-[#d8d3c8] bg-white">
+
+        <!-- 6 Ana Denetim Alanı Durum Özeti (CodeBaseHub #6977 + 12 Altın Kural Matrisi) -->
+        <div class="kvkk-card p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-mistral-text flex items-center gap-2">
+              <span>📋 10 Maddelik KVKK &amp; GDPR Uyum Kontrol Matrisi</span>
+            </h2>
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="exportComplianceMarkdown()" class="kvkk-btn kvkk-btn-ghost text-xs">
+                📥 Markdown Rapor İndir (.md)
+              </button>
+              <button type="button" onclick="exportBreachPlanTemplate()" class="kvkk-btn kvkk-btn-ghost text-xs">
+                🚨 docs/veri-ihlali.md Taslağı İndir
+              </button>
+              <button type="button" onclick="exportComplianceJSON()" class="kvkk-btn kvkk-btn-ghost text-xs">
+                { } JSON İndir
+              </button>
+            </div>
           </div>
-          <div id="ai-region-container">
-            <label class="block font-semibold mb-1">Bölge (Region)</label>
-            <input type="text" id="ai-region" value="global" placeholder="global" class="w-full px-3 py-2 font-mono rounded-lg border border-[#d8d3c8] bg-white">
-            <p class="text-[10px] text-emerald-600 font-semibold mt-0.5">Önerilen bölge: "global"</p>
-          </div>
-          <div id="ai-auth-type-container">
-            <label class="block font-semibold mb-1">Vertex Kimlik Doğrulama</label>
-            <select id="ai-auth-type" onchange="onAuthTypeChange()" class="w-full px-3 py-2 rounded-lg border border-[#d8d3c8] bg-white font-mono text-xs">
-              <option value="service_account">Service Account (JSON - Önerilen)</option>
-              <option value="api_key">Vertex API Key</option>
-            </select>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs vibe-responsive-table">
+              <thead>
+                <tr class="border-b border-mistral-hairline text-mistral-muted font-mono text-[11px]">
+                  <th scope="col" class="py-2 pr-3">Denetim Alanı</th>
+                  <th scope="col" class="py-2 px-3">Mevzuat Dayanağı</th>
+                  <th scope="col" class="py-2 px-3">Durum</th>
+                  <th scope="col" class="py-2 px-3">2026 Ceza Karşılığı</th>
+                  <th scope="col" class="py-2 pl-3">Özet Bulgu</th>
+                </tr>
+              </thead>
+              <tbody id="domain-matrix-tbody" class="divide-y divide-mistral-hairline"></tbody>
+            </table>
           </div>
         </div>
-        <div id="ai-base-url-container" class="hidden">
-          <label class="block font-semibold mb-1">Base URL (Endpoint)</label>
-          <input type="text" id="ai-base-url" placeholder="https://api.openai.com/v1" class="w-full px-3 py-2 font-mono rounded-lg border border-[#d8d3c8] bg-white">
+
+        <!-- AI Hukukçu & Privacy Mühendisi Raporu ve Sohbet Paneli -->
+        <div id="ai-audit-panel" class="hidden kvkk-card p-5 space-y-4 border-2 border-mistral-orange/40">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-mistral-hairline pb-3">
+            <div class="flex items-center gap-2">
+              <span class="text-lg">⚖️</span>
+              <div>
+                <h3 class="text-sm font-bold text-mistral-text">AI Hukukçu &amp; Privacy-by-Design Mühendislik Raporu</h3>
+                <p class="text-[11px] text-mistral-muted" id="ai-report-meta">Seçili LLM yapılandırması ile üretildi (PII Maskeli)</p>
+              </div>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button type="button" onclick="generateAIDocument('aydinlatma')" class="kvkk-chip">📄 Katmanlı Aydınlatma Metni Üret</button>
+              <button type="button" onclick="generateAIDocument('ihlali')" class="kvkk-chip">🚨 72 Saat İhlal Planı Üret</button>
+              <button type="button" onclick="copyAIReport()" class="kvkk-btn kvkk-btn-ghost text-xs">📋 Kopyala</button>
+            </div>
+          </div>
+
+          <div id="ai-report-loading" class="hidden py-8 text-center space-y-2">
+            <div class="inline-block w-6 h-6 border-2 border-mistral-orange border-t-transparent rounded-full animate-spin"></div>
+            <div class="text-xs font-mono text-mistral-muted">PII verileri maskeleniyor ve LLM hukuki/teknik uyum analizi hazırlanıyor...</div>
+          </div>
+
+          <div id="ai-report-output" class="prose prose-sm max-w-none text-xs leading-relaxed font-sans whitespace-pre-wrap bg-mistral-tint/60 p-4 rounded-xl border border-mistral-hairline"></div>
+
+          <!-- Bulgular Üzerinde AI Soru-Cevap -->
+          <div class="pt-2 border-t border-mistral-hairline space-y-2">
+            <div class="text-xs font-semibold text-mistral-text">💬 AI KVKK &amp; GDPR Danışmanına Sorun (Mevcut Tarama Bağlamıyla)</div>
+            <div class="flex gap-2">
+              <input type="text" id="ai-followup-input" placeholder="Örn: Bu projedeki kayıt formu için KVKK m.10 uyumlu React kodunu ve SQL consent_logs tablosunu yaz..."
+                class="flex-1 px-3 py-2 text-xs rounded-lg border border-mistral-border bg-white text-mistral-text focus:outline-none focus:border-mistral-orange"
+                onkeydown="if(event.key==='Enter') sendAIFollowup()">
+              <button type="button" onclick="sendAIFollowup()" class="kvkk-btn kvkk-btn-primary text-xs">Gönder</button>
+            </div>
+          </div>
         </div>
-        <div id="ai-api-key-wrapper">
-          <label id="ai-auth-label" class="block font-semibold mb-1">Google Gemini API Anahtarı (AIza...)</label>
-          <input type="password" id="ai-api-key" placeholder="AIzaSy..." class="w-full px-3 py-2 font-mono rounded-lg border border-[#d8d3c8] bg-white">
-          <textarea id="ai-service-account-json" rows="4" placeholder='{"type": "service_account", "project_id": "...", "private_key": "-----BEGIN PRIVATE KEY-----...", "client_email": "..."}' class="hidden w-full px-3 py-2 font-mono text-[11px] rounded-lg border border-[#d8d3c8] bg-white"></textarea>
+
+        <!-- Detaylı Bulgular Listesi (Dosya · Satır · İhlalli Kod · Uyumlu Çözüm) -->
+        <div class="kvkk-card p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-sm font-semibold text-mistral-text">🔍 Detaylı Teknik Bulgular, Kanun Maddeleri ve Kod Yamaları</h2>
+            <div class="flex flex-wrap gap-1.5" id="finding-filter-chips">
+              <button type="button" onclick="filterFindings('ALL')" class="kvkk-chip active">Tümü</button>
+              <button type="button" onclick="filterFindings('CRITICAL')" class="kvkk-chip">Kritik</button>
+              <button type="button" onclick="filterFindings('HIGH')" class="kvkk-chip">Yüksek</button>
+              <button type="button" onclick="filterFindings('MEDIUM')" class="kvkk-chip">Orta</button>
+            </div>
+          </div>
+          <div id="findings-list-container" class="space-y-3"></div>
         </div>
-        <label class="flex items-center gap-2"><input type="checkbox" id="ai-redact-pii" checked><span>LLM'e göndermeden önce TCKN, IBAN, E-posta, Telefon ve Sırları maskele</span></label>
-      </div>
-      <div class="flex items-center justify-between border-t border-[#e6e2d8] pt-3"><button type="button" onclick="clearAIConfig()" class="kvkk-btn kvkk-btn-ghost text-xs text-red-600">🗑️ Ayarları Sıfırla</button><div class="flex gap-2"><button type="button" onclick="closeAIConfigModal()" class="kvkk-btn kvkk-btn-ghost text-xs">İptal</button><button type="button" onclick="saveAIConfig()" class="kvkk-btn kvkk-btn-primary text-xs">💾 Ayarları Kaydet</button></div></div>
+      </section>
     </div>
-  </div>
-  <script src="js/app.js"></script>
+
+    <!-- AI & LLM Yapılandırma Modalı -->
+    <div id="ai-config-modal" class="kvkk-modal-backdrop hidden" onclick="if(event.target===this)closeAIConfigModal()">
+      <div class="kvkk-card max-w-xl w-full p-5 space-y-4 bg-white shadow-2xl">
+        <div class="flex items-center justify-between border-b border-mistral-hairline pb-3">
+          <div>
+            <h3 class="text-base font-bold text-mistral-text">🤖 AI &amp; LLM Analiz Ayarları</h3>
+            <p class="text-[11px] text-mistral-muted">
+              Google Gemini API, Google Cloud Vertex AI (bölge: global), OpenAI veya Claude yapılandırması. Kimlik bilgileriniz sunucuya kaydedilmez; yalnızca kendi tarayıcınızda tutulur.
+            </p>
+          </div>
+          <button type="button" onclick="closeAIConfigModal()" class="text-mistral-muted hover:text-mistral-text text-lg font-bold">&times;</button>
+        </div>
+
+        <div class="space-y-3 text-xs">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block font-semibold text-mistral-text mb-1">LLM Sağlayıcısı (Provider)</label>
+              <select id="ai-provider" onchange="onAIProviderChange()" class="w-full px-3 py-2 rounded-lg border border-mistral-border bg-white text-mistral-text font-mono text-xs">
+                <option value="gemini">Google Gemini API (AI Studio)</option>
+                <option value="vertex">Google Cloud Vertex AI (Bölge: global)</option>
+                <option value="openai">OpenAI Compatible (OpenAI / DeepSeek vb.)</option>
+                <option value="anthropic">Anthropic Claude API</option>
+                <option value="openrouter">OpenRouter</option>
+                <option value="groq">Groq Cloud API</option>
+                <option value="ollama">Ollama (Lokal / Host)</option>
+                <option value="custom">Özel OpenAI-Uyumlu Endpoint</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <label class="font-semibold text-mistral-text">Model Adı</label>
+                <span class="text-[10px] text-mistral-muted font-mono">Hızlı seç:</span>
+              </div>
+              <input type="text" id="ai-model" value="gemini-3.8-flash" placeholder="gemini-3.8-flash"
+                class="w-full px-3 py-2 font-mono rounded-lg border border-mistral-border bg-white text-mistral-text">
+              <div class="flex flex-wrap gap-1 pt-1.5">
+                <button type="button" onclick="setModelPreset('gemini-3.8-flash')" class="kvkk-chip text-[10px] font-mono">gemini-3.8-flash</button>
+                <button type="button" onclick="setModelPreset('gemini-3.1-pro-preview')" class="kvkk-chip text-[10px] font-mono">gemini-3.1-pro</button>
+                <button type="button" onclick="setModelPreset('gpt-4o')" class="kvkk-chip text-[10px] font-mono">gpt-4o</button>
+                <button type="button" onclick="setModelPreset('claude-sonnet-4-5')" class="kvkk-chip text-[10px] font-mono">claude-sonnet-4-5</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Vertex AI Özel Alanları (Project ID, Region, Auth Type) -->
+          <div id="ai-vertex-fields" class="hidden grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+            <div id="ai-project-id-container">
+              <label class="block font-semibold text-mistral-text mb-1">Project ID (Google Cloud)</label>
+              <input type="text" id="ai-project-id" placeholder="my-gcp-project-id"
+                class="w-full px-3 py-2 font-mono rounded-lg border border-mistral-border bg-white text-mistral-text">
+            </div>
+            <div id="ai-region-container">
+              <label class="block font-semibold text-mistral-text mb-1">Bölge (Region)</label>
+              <input type="text" id="ai-region" value="global" placeholder="global"
+                class="w-full px-3 py-2 font-mono rounded-lg border border-mistral-border bg-white text-mistral-text">
+              <p class="text-[10px] text-emerald-600 font-semibold mt-0.5">Önerilen bölge: "global"</p>
+            </div>
+            <div id="ai-auth-type-container">
+              <label class="block font-semibold text-mistral-text mb-1">Vertex Kimlik Doğrulama</label>
+              <select id="ai-auth-type" onchange="onAuthTypeChange()" class="w-full px-3 py-2 rounded-lg border border-mistral-border bg-white text-mistral-text font-mono text-xs">
+                <option value="service_account">Service Account (JSON - Önerilen)</option>
+                <option value="api_key">Vertex API Key</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Base URL Alanı (OpenAI Compatible / Ollama / Custom için) -->
+          <div id="ai-base-url-container" class="hidden">
+            <label class="block font-semibold text-mistral-text mb-1">Base URL (Endpoint)</label>
+            <input type="text" id="ai-base-url" placeholder="https://api.openai.com/v1"
+              class="w-full px-3 py-2 font-mono rounded-lg border border-mistral-border bg-white text-mistral-text">
+          </div>
+
+          <!-- API Key / Service Account JSON Alanı -->
+          <div id="ai-api-key-wrapper">
+            <label id="ai-auth-label" class="block font-semibold text-mistral-text mb-1">Google Gemini API Key (AIza...)</label>
+            <input type="password" id="ai-api-key" placeholder="AIzaSy..."
+              class="w-full px-3 py-2 font-mono rounded-lg border border-mistral-border bg-white text-mistral-text">
+            <textarea id="ai-service-account-json" rows="4" placeholder='{"type": "service_account", "project_id": "...", "private_key": "-----BEGIN PRIVATE KEY-----...", "client_email": "..."}'
+              class="hidden w-full px-3 py-2 font-mono text-[11px] rounded-lg border border-mistral-border bg-white text-mistral-text vibe-autogrow"></textarea>
+          </div>
+
+          <div class="flex items-center justify-between pt-1">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="ai-redact-pii" checked>
+              <span>LLM'e kod göndermeden önce TCKN, IBAN, E-posta, Telefon ve API anahtarlarını maskele (KVKK m.4/m.9)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between border-t border-mistral-hairline pt-3">
+          <button type="button" onclick="clearAIConfig()" class="kvkk-btn kvkk-btn-ghost text-xs text-red-600">
+            🗑️ Ayarları Sıfırla
+          </button>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeAIConfigModal()" class="kvkk-btn kvkk-btn-ghost text-xs">İptal</button>
+            <button type="button" onclick="saveAIConfig()" class="kvkk-btn kvkk-btn-primary text-xs">💾 Ayarları Kaydet</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script data-cfasync="false" src="js/app.js"></script>
+  </main>
+
+  <div class="sunset-stripe mt-auto"></div>
+  <footer class="bg-mistral-cream border-t border-mistral-beige-deep py-5 px-4 sm:px-6 text-mistral-slate text-xs">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <span>MK Studio · Zero-Backend Standalone Edition (Veriler yalnızca tarayıcınızda saklanır)</span>
+      <a href="https://github.com/melihkarasu/VibeCodedApps" target="_blank" rel="noopener noreferrer" class="hover:text-mistral-orange transition font-medium">VibeCodedApps Monorepo &rarr;</a>
+    </div>
+  </footer>
 </body>
 </html>
