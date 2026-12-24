@@ -1,5 +1,9 @@
 # ⚖️ KVKK & GDPR Scanner
 
+- **Canlı Demo (GitHub Pages):** https://melihkarasu.github.io/kvkk-gdpr-scanner/
+
+- **API Source:** İstemci taraflı 6698 KVKK / GDPR kural motoru + GitHub API (api.github.com) + isteğe bağlı BYOK Gemini / OpenAI-uyumlu API
+
 **6698 Sayılı KVKK (2024/2026 Reformları), AB GDPR (EU 2016/679), 6563 Sayılı ETK (İYS), 6502 Sayılı TKHK (Mesafeli Sözleşmeler) ve 5651 Sayılı Kanun Uyumlu Kaynak Kod, GitHub Repo ve Canlı Web Sitesi Denetçisi**
 
 - **Kural Seti Temeli:** [`melihkarasu/vibecoding-kvkk-gdpr`](https://github.com/melihkarasu/vibecoding-kvkk-gdpr)
