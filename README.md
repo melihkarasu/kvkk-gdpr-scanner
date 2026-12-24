@@ -12,3 +12,7 @@
   - Google Gemini (`gemini-3.8-flash`), Google Cloud Vertex AI (`global` bölge, Service Account JSON veya API Key), OpenAI, Anthropic Claude, OpenRouter, Groq, Ollama ve Özel OpenAI-uyumlu uç noktaları destekler.
   - Kod kesitlerini LLM'e göndermeden önce TCKN, IBAN, E-posta, Telefon ve API anahtarlarını deterministik olarak maskeler (`maskPIIAndSecrets`).
   - Tek tıkla **Katmanlı Aydınlatma Metni**, **Açık Rıza Metni**, **`docs/veri-ihlali-mudahale-plani.md` (72 Saat KVK Kurulu Bildirim Planı)** ve **Uygulamalı Kod Yaması** üretir.
+
+## Lisans
+
+Bu proje [MIT Lisansı](LICENSE) altında açık kaynak olarak paylaşılmıştır.

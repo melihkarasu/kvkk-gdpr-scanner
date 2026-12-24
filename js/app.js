@@ -17,6 +17,16 @@ if (typeof window.saveAppUserData !== 'function') window.saveAppUserData = async
  * - Otomatik PII & Sır Maskeleme (TCKN, IBAN, Kart, E-posta, Telefon, API Key)
  */
 
+function isKvkkStandalone() {
+  if (typeof window !== 'undefined' && window.__VIBE_STANDALONE__ === true) return true;
+  if (typeof window !== 'undefined' && window.VibeRuntime && window.VibeRuntime.isStandalone === true) return true;
+  try {
+    const h = (window.location && window.location.hostname) || '';
+    const p = (window.location && window.location.protocol) || '';
+    return p === 'file:' || h.endsWith('.github.io');
+  } catch (_) { return false; }
+}
+
 const SCAN_STATE = {
   activeTab: 'folder',
   files: [],
@@ -569,7 +579,7 @@ function evaluateAndRenderFindings(files, findings) {
       : '✅ GDPR Art. 5 / 25 / 32 Temel Kontrolleri Geçti';
 
   const tbody = document.getElementById('domain-matrix-tbody');
-  tbody.innerHTML = domainRows.map(r => {
+  window.vibeSetHTML(tbody, domainRows.map(r => {
     const badgeHtml =
       r.status === 'TAMAM'
         ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-700">✅ TAMAM</span>'
@@ -584,7 +594,7 @@ function evaluateAndRenderFindings(files, findings) {
       '<td class="py-2.5 px-3 font-mono text-[11px] text-red-600">' + (r.findingsCount > 0 ? escapeHtml(r.penaltyText) : '—') + '</td>' +
       '<td class="py-2.5 pl-3 text-mistral-muted">' + escapeHtml(r.summary) + '</td>' +
       '</tr>';
-  }).join('');
+  }).join(''));
 
   renderFindingsList('ALL');
 }
@@ -597,11 +607,11 @@ function renderFindingsList(severityFilter) {
     : SCAN_STATE.findings.filter(f => f.severity === severityFilter);
 
   if (filtered.length === 0) {
-    container.innerHTML = '<div class="p-6 text-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 text-xs">🎉 Seçili filtrede herhangi bir KVKK veya GDPR ihlali tespit edilmedi!</div>';
+    window.vibeSetHTML(container, '<div class="p-6 text-center rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-800 text-xs">🎉 Seçili filtrede herhangi bir KVKK veya GDPR ihlali tespit edilmedi!</div>');
     return;
   }
 
-  container.innerHTML = filtered.map(f => {
+  window.vibeSetHTML(container, filtered.map(f => {
     const sevBadge =
       f.severity === 'CRITICAL' ? 'bg-red-600 text-white' :
       f.severity === 'HIGH' ? 'bg-amber-500 text-white' :
@@ -628,7 +638,7 @@ function renderFindingsList(severityFilter) {
         '<pre class="kvkk-code-block bg-emerald-950/90 text-emerald-100">' + escapeHtml(f.fixCode || f.remediation) + '</pre></div>' +
       '</div>' +
     '</div>';
-  }).join('');
+  }).join(''));
 }
 
 function filterFindings(sev) {
@@ -716,7 +726,7 @@ async function scanGithubRepository() {
   const cleaned = rawInput.replace(/^https?:\/\/github\.com\//i, '').replace(/\.git$/i, '').replace(/\/+$/, '');
   const parts = cleaned.split('/');
   if (parts.length < 2) {
-    alert('Lütfen kullanici/repo veya https://github.com/kullanici/repo formatında girin.');
+    (window.showToast ? window.showToast('Lütfen kullanici/repo veya https://github.com/kullanici/repo formatında girin.') : console.warn('Lütfen kullanici/repo veya https://github.com/kullanici/repo formatında girin.'));
     return;
   }
   const owner = parts[0];
@@ -731,12 +741,12 @@ async function scanGithubRepository() {
     const headers = { 'Accept': 'application/vnd.github+json' };
     if (typeof token === 'string' && token.length >= 10) headers['Authorization'] = 'Bearer ' + token;
 
-    const repoRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo, { headers });
+    const repoRes = await fetch('https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo), { headers });
     if (!repoRes.ok) throw new Error('GitHub repo bilgisi alınamadı (HTTP ' + repoRes.status + ')');
     const repoInfo = await repoRes.json();
     const defaultBranch = repoInfo.default_branch || 'main';
 
-    const treeRes = await fetch('https://api.github.com/repos/' + owner + '/' + repo + '/git/trees/' + defaultBranch + '?recursive=1', { headers });
+    const treeRes = await fetch('https://api.github.com/repos/' + encodeURIComponent(owner) + '/' + encodeURIComponent(repo) + '/git/trees/' + encodeURIComponent(defaultBranch) + '?recursive=1', { headers });
     if (!treeRes.ok) throw new Error('Repo dosya ağacı alınamadı (HTTP ' + treeRes.status + ')');
     const treeData = await treeRes.json();
 
@@ -759,7 +769,7 @@ async function scanGithubRepository() {
     const findings = analyzeProjectFiles(files);
     evaluateAndRenderFindings(files, findings);
   } catch (err) {
-    alert('GitHub tarama hatası: ' + (err.message || err));
+    (window.showToast ? window.showToast('GitHub tarama hatası: ' + (err.message || err)) : console.warn('GitHub tarama hatası: ' + (err.message || err)));
   } finally {
     btn.textContent = origText;
     btn.disabled = false;
@@ -770,6 +780,15 @@ async function scanLiveWebsite() {
   const urlInput = document.getElementById('live-url-input').value.trim();
   if (!urlInput) return;
 
+  if (isKvkkStandalone()) {
+    const msg = 'Canlı URL taraması tarayıcı CORS ve SSRF güvenliği nedeniyle sunucu proxy\'si gerektirir. Bağımsız (GitHub Pages) sürümde lütfen Klasör, Dosyalar, GitHub Repo veya Kod Yapıştır sekmelerini kullanın.';
+    if (window.showToast) window.showToast(msg);
+    const out = document.getElementById('selected-files-summary');
+    const txt = document.getElementById('selected-files-text');
+    if (out && txt) { out.classList.remove('hidden'); txt.textContent = msg; }
+    return;
+  }
+
   const btn = document.getElementById('btn-scan-url');
   const origText = btn.textContent;
   btn.textContent = '⏳ Site Denetleniyor...';
@@ -777,7 +796,9 @@ async function scanLiveWebsite() {
 
   try {
     const basePath = window.location.pathname.replace(/\/+$/, '');
-    const apiEndpoint = basePath.includes('kvkk-gdpr-scanner') ? basePath + '/api/scan-url' : '/api/scan-url';
+    const apiEndpoint = (basePath && basePath !== '/' && !window.__VIBE_STANDALONE__)
+      ? basePath + '/api/scan-url'
+      : '/api/scan-url';
 
     const res = await fetch(apiEndpoint, {
       method: 'POST',
@@ -813,7 +834,7 @@ async function scanLiveWebsite() {
 
     evaluateAndRenderFindings(files, findings);
   } catch (err) {
-    alert('Canlı site denetimi hatası: ' + (err.message || err));
+    (window.showToast ? window.showToast('Canlı site denetimi hatası: ' + (err.message || err)) : console.warn('Canlı site denetimi hatası: ' + (err.message || err)));
   } finally {
     btn.textContent = origText;
     btn.disabled = false;
@@ -1059,8 +1080,60 @@ async function callLLMWithConfig(systemPrompt, userPrompt) {
   }
 
   const finalUserPrompt = cfg.redact_pii !== false ? maskPIIAndSecrets(userPrompt) : userPrompt;
+  if (isKvkkStandalone()) {
+    if (cfg.provider === 'vertex') {
+      throw new Error('Vertex AI Service Account imzalaması sunucu gerektirir. Bağımsız sürümde Gemini API (AIza...), OpenRouter, OpenAI, Groq veya yerel Ollama kullanabilirsiniz.');
+    }
+    if (cfg.provider === 'gemini') {
+      const model = encodeURIComponent(cfg.model || 'gemini-2.5-flash');
+      const gRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'x-goog-api-key': cfg.api_key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: systemPrompt }] },
+          contents: [{ role: 'user', parts: [{ text: finalUserPrompt }] }]
+        })
+      });
+      if (!gRes.ok) throw new Error('Gemini API hatası (HTTP ' + gRes.status + ')');
+      const gData = await gRes.json();
+      const text = gData?.candidates?.[0]?.content?.parts?.map(p => p.text || '').join('') || '';
+      if (!text) throw new Error('Gemini boş yanıt döndürdü.');
+      return text;
+    }
+    if (cfg.provider === 'anthropic') {
+      throw new Error('Anthropic doğrudan tarayıcı CORS çağrılarını kısıtlayabilir. Bağımsız sürümde Gemini API, OpenRouter, Groq, OpenAI veya yerel Ollama önerilir.');
+    }
+    let endpoint = (cfg.base_url || '').trim().replace(/\/+$/, '');
+    if (!endpoint) {
+      if (cfg.provider === 'openrouter') endpoint = 'https://openrouter.ai/api/v1';
+      else if (cfg.provider === 'groq') endpoint = 'https://api.groq.com/openai/v1';
+      else if (cfg.provider === 'ollama') endpoint = 'http://localhost:11434/v1';
+      else endpoint = 'https://api.openai.com/v1';
+    }
+    const headers = { 'Content-Type': 'application/json' };
+    if (cfg.api_key) headers['Authorization'] = 'Bearer ' + cfg.api_key;
+    const oRes = await fetch(endpoint + '/chat/completions', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        model: cfg.model || 'gpt-4o-mini',
+        messages: [
+          { role: 'system', content: systemPrompt },
+          { role: 'user', content: finalUserPrompt }
+        ]
+      })
+    });
+    if (!oRes.ok) throw new Error('LLM API hatası (HTTP ' + oRes.status + ')');
+    const oData = await oRes.json();
+    const reply = oData?.choices?.[0]?.message?.content || '';
+    if (!reply) throw new Error('LLM boş yanıt döndürdü.');
+    return reply;
+  }
+
   const basePath = window.location.pathname.replace(/\/+$/, '');
-  const apiEndpoint = basePath.includes('kvkk-gdpr-scanner') ? basePath + '/api/ai-analyze' : '/api/ai-analyze';
+  const apiEndpoint = (basePath && basePath !== '/' && !window.__VIBE_STANDALONE__)
+    ? basePath + '/api/ai-analyze'
+    : '/api/ai-analyze';
 
   const res = await fetch(apiEndpoint, {
     method: 'POST',
